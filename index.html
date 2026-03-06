@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>House of Zephra</title>
+
+<!-- Favicon using inline SVG -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8c3R5bGU+CiAgICB0ZXh0IHsKICAgICAgZm9udC1mYW1pbHk6ICdETSBTYW5zJywgc2Fucy1zZXJpZjsKICAgICAgZm9udC13ZWlnaHQ6IDcwMDsKICAgICAgZmlsbDogI2ZmM2MwMDsKICAgIH0KICA8L3N0eWxlPgogIDxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9Im5vbmUiLz4KICA8dGV4dCB4PSI1MCUiIHk9IjU1JSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIyMjAiPgogICAgSE9aCiAgPC90ZXh0Pgo8L3N2Zz4K">
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f2ee;
+    --electric: #ff3c00;
+    --lime: #c8ff00;
+    --mid: #1a1a1a;
+    --gray: #888;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; overflow-x: hidden; cursor: none; }
+
+  /* CURSOR */
+  .cursor { width: 12px; height: 12px; background: var(--electric); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transition: transform 0.15s ease; mix-blend-mode: difference; }
+  .cursor-follower { width: 36px; height: 36px; border: 1.5px solid var(--electric); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transition: all 0.3s ease; mix-blend-mode: difference; }
+  @media (max-width: 900px) { .cursor, .cursor-follower { display: none; } body { cursor: auto; } }
+
+  /* CUSTOM MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 9000;
+    background: rgba(0,0,0,0.85);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(4px);
+    padding: 1.5rem;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: var(--black);
+    border: 1px solid #2a2a2a;
+    border-top: 3px solid var(--electric);
+    padding: 3rem 3rem 2.5rem;
+    max-width: 440px; width: 100%;
+    position: relative;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    text-align: center;
+  }
+  .modal-overlay.show .modal-box { transform: translateY(0) scale(1); }
+  .modal-icon {
+    width: 60px; height: 60px;
+    background: var(--electric);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 1.6rem;
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    margin-bottom: 0.8rem;
+    line-height: 1.1;
+  }
+  .modal-title span { color: var(--electric); }
+  .modal-message {
+    font-size: 0.92rem;
+    color: #999;
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+  .modal-message strong { color: var(--white); font-weight: 500; }
+  .modal-divider { height: 1px; background: #1e1e1e; margin-bottom: 1.5rem; }
+  .modal-wa {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.6rem;
+    background: #25D366;
+    color: var(--white);
+    padding: 0.9rem 2rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.82rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    text-decoration: none; border-radius: 2px;
+    margin-bottom: 0.8rem;
+    transition: transform 0.2s, background 0.2s;
+    cursor: pointer; border: none; width: 100%;
+  }
+  .modal-wa:hover { background: #1fba59; transform: translateY(-1px); }
+  .modal-close-btn {
+    display: block; width: 100%;
+    background: transparent;
+    border: 1.5px solid #2a2a2a;
+    color: #666;
+    padding: 0.9rem 2rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.82rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    border-radius: 2px; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .modal-close-btn:hover { border-color: #555; color: var(--white); }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 1.2rem 4rem; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(to bottom, rgba(10,10,10,0.97), transparent); }
+  .nav-logo-wrap { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; }
+  .nav-logo-img { width: 38px; height: 38px; border-radius: 2px; flex-shrink: 0; }
+  .nav-logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 0.15em; color: var(--white); line-height: 1; }
+  .nav-logo-text span { color: var(--electric); }
+  .nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--gray); font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s; white-space: nowrap; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta { background: var(--electric) !important; color: var(--white) !important; padding: 0.55rem 1.2rem !important; border-radius: 2px; }
+  .nav-cta:hover { background: #ff5520 !important; }
+  .hamburger {
+    display: none;
+    width: 44px; height: 44px;
+    cursor: pointer;
+    z-index: 200;
+    background: transparent;
+    border: none;
+    border-radius: 2px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .hamburger:hover { background: transparent; }
+  .hamburger span {
+    display: block;
+    height: 2px;
+    background: var(--white);
+    border-radius: 2px;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: center;
+  }
+  .hamburger span:nth-child(1) { width: 20px; }
+  .hamburger span:nth-child(2) { width: 14px; }
+  .hamburger span:nth-child(3) { width: 20px; }
+  .hamburger.active span:nth-child(1) { width: 20px; transform: translateY(7px) rotate(45deg); }
+  .hamburger.active span:nth-child(2) { width: 0; opacity: 0; }
+  .hamburger.active span:nth-child(3) { width: 20px; transform: translateY(-7px) rotate(-45deg); }
+
+  /* MOBILE MENU */
+  .mobile-menu {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    z-index: 150;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0 2rem 0 2.5rem;
+    gap: 0;
+    pointer-events: none;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .mobile-menu.open { pointer-events: all; clip-path: inset(0 0 0% 0); }
+
+  /* Vertical orange line accent */
+  .mobile-menu::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--electric);
+  }
+
+  .mobile-menu-item {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #111;
+    width: 100%;
+  }
+  .mobile-menu-item:last-child { border-bottom: none; }
+
+  .mobile-menu a {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 11vw, 4.5rem);
+    color: var(--white);
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    transition: color 0.2s, padding-left 0.3s;
+    display: block;
+    line-height: 1.1;
+    transform: translateY(100%);
+    opacity: 0;
+    transition: transform 0.5s cubic-bezier(0.16,1,0.3,1), opacity 0.5s ease, color 0.2s, padding-left 0.25s;
+  }
+  .mobile-menu.open a { transform: translateY(0); opacity: 1; }
+  .mobile-menu.open .mobile-menu-item:nth-child(2) a { transition-delay: 0.08s; }
+  .mobile-menu.open .mobile-menu-item:nth-child(3) a { transition-delay: 0.14s; }
+  .mobile-menu.open .mobile-menu-item:nth-child(4) a { transition-delay: 0.2s; }
+  .mobile-menu.open .mobile-menu-item:nth-child(5) a { transition-delay: 0.26s; }
+  .mobile-menu.open .mobile-menu-item:nth-child(6) a { transition-delay: 0.32s; }
+
+  .mobile-menu a:hover { color: var(--electric); padding-left: 0.5rem; }
+  .mobile-menu a.highlight { color: var(--electric); }
+
+  .mobile-menu-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--electric);
+    letter-spacing: 0.15em;
+    margin-right: 1rem;
+    opacity: 0.6;
+    flex-shrink: 0;
+    margin-top: 0.3rem;
+  }
+
+  .mobile-menu-close {
+    position: absolute;
+    top: 1.4rem; right: 1.5rem;
+    width: 44px; height: 44px;
+    background: transparent;
+    border: 1px solid #2a2a2a;
+    border-radius: 2px;
+    color: var(--white);
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .mobile-menu-close:hover { background: var(--electric); border-color: var(--electric); }
+
+  .mobile-menu-footer {
+    position: absolute;
+    bottom: 2.5rem; left: 2.5rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: #333;
+  }
+  .mobile-menu-footer span { color: var(--electric); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 8rem 4rem 4rem; position: relative; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 80% 50%, rgba(255,60,0,0.12) 0%, transparent 70%), radial-gradient(ellipse 40% 60% at 10% 80%, rgba(200,255,0,0.06) 0%, transparent 60%); }
+  .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 80px 80px; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--lime); margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards; }
+  .hero-tag::before { content: ''; width: 24px; height: 1.5px; background: var(--lime); }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(4rem, 13vw, 13rem); line-height: 0.92; letter-spacing: -0.01em; position: relative; z-index: 1; }
+  .hero-title .line { display: block; overflow: hidden; }
+  .hero-title .line span { display: block; opacity: 0; transform: translateY(100%); animation: slideUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .hero-title .line:nth-child(1) span { animation-delay: 0.4s; }
+  .hero-title .line:nth-child(2) span { animation-delay: 0.55s; }
+  .hero-title .line:nth-child(3) span { animation-delay: 0.7s; }
+  .hero-title .accent { color: var(--electric); }
+  .hero-title .outline { -webkit-text-stroke: 2px var(--white); color: transparent; }
+  .hero-sub-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 3rem; gap: 2rem; opacity: 0; animation: fadeUp 0.8s ease 1s forwards; }
+  .hero-desc { max-width: 400px; font-size: 1rem; line-height: 1.7; color: #aaa; font-weight: 300; }
+  .hero-desc strong { color: var(--white); font-weight: 500; }
+  .hero-btns { display: flex; gap: 1rem; flex-shrink: 0; }
+  .btn-primary { background: var(--electric); color: var(--white); padding: 1rem 2.2rem; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; text-decoration: none; border-radius: 2px; transition: transform 0.2s, background 0.2s; display: inline-block; white-space: nowrap; }
+  .btn-primary:hover { transform: translateY(-2px); background: #ff5520; }
+  .btn-outline { border: 1.5px solid rgba(255,255,255,0.3); color: var(--white); padding: 1rem 2.2rem; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; text-decoration: none; border-radius: 2px; transition: border-color 0.2s, transform 0.2s; display: inline-block; white-space: nowrap; cursor: pointer; background: transparent; }
+  .btn-outline:hover { border-color: var(--white); transform: translateY(-2px); }
+  .hero-scroll { position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: var(--gray); font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0; animation: fadeUp 0.8s ease 1.4s forwards; }
+  .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--electric), transparent); animation: scrollPulse 1.8s ease-in-out infinite; }
+
+  /* MARQUEE */
+  .marquee-section { border-top: 1px solid #1e1e1e; border-bottom: 1px solid #1e1e1e; padding: 1.2rem 0; overflow: hidden; background: var(--mid); }
+  .marquee-track { display: flex; animation: marquee 20s linear infinite; width: max-content; }
+  .marquee-item { display: flex; align-items: center; gap: 2rem; padding: 0 2rem; white-space: nowrap; font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gray); }
+  .marquee-dot { width: 5px; height: 5px; background: var(--electric); border-radius: 50%; flex-shrink: 0; }
+
+  /* COMMONS */
+  .section-label { display: flex; align-items: center; gap: 1rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--electric); margin-bottom: 1rem; font-family: 'Syne', sans-serif; font-weight: 600; }
+  .section-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--electric); }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 6vw, 6rem); line-height: 1; margin-bottom: 4rem; }
+
+  /* SERVICES */
+  #services { padding: 8rem 4rem; }
+  .services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .service-card { background: var(--mid); padding: 3.5rem; position: relative; overflow: hidden; transition: background 0.3s; }
+  .service-card::before { content: ''; position: absolute; inset: 0; background: var(--electric); transform: scaleX(0); transform-origin: left; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 0; }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover .service-num, .service-card:hover .service-name, .service-card:hover .service-desc, .service-card:hover .service-tags span { color: var(--white); }
+  .service-card:hover .service-tags span { border-color: rgba(255,255,255,0.4); }
+  .service-card > * { position: relative; z-index: 1; }
+  .service-num { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; color: #2a2a2a; line-height: 1; margin-bottom: 1.5rem; transition: color 0.3s; }
+  .service-name { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; transition: color 0.3s; line-height: 1.25; word-break: break-word; }
+  .service-desc { font-size: 0.9rem; line-height: 1.7; color: #888; margin-bottom: 2rem; transition: color 0.3s; }
+  .service-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .service-tags span { border: 1px solid #2a2a2a; padding: 0.3rem 0.8rem; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #666; border-radius: 2px; transition: all 0.3s; font-family: 'DM Sans', sans-serif; }
+
+  /* PRICING */
+  #pricing { padding: 8rem 4rem; background: var(--mid); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; align-items: stretch; }
+  .pricing-card { background: var(--black); padding: 3rem 2.5rem; position: relative; display: flex; flex-direction: column; border: 1px solid #1e1e1e; transition: transform 0.3s, border-color 0.3s; }
+  .pricing-card:hover { transform: translateY(-4px); border-color: #333; }
+  .pricing-card.featured { background: var(--electric); border-color: var(--electric); transform: translateY(-10px); z-index: 2; }
+  .pricing-card.featured:hover { transform: translateY(-14px); }
+  .pricing-badge { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--black); color: var(--electric); font-family: 'Syne', sans-serif; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; padding: 0.3rem 0.8rem; border-radius: 2px; margin-bottom: 2rem; width: fit-content; }
+  .pricing-badge::before { content: '★'; font-size: 0.6rem; }
+  .pricing-plan { font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 1rem; opacity: 0.7; }
+  .pricing-card.featured .pricing-plan { color: rgba(0,0,0,0.7); }
+  .pricing-price { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; line-height: 1; margin-bottom: 0.4rem; }
+  .pricing-card.featured .pricing-price { color: var(--black); }
+  .pricing-currency { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 600; vertical-align: super; margin-right: 2px; }
+  .pricing-period { font-size: 0.8rem; color: var(--gray); margin-bottom: 2rem; font-weight: 300; }
+  .pricing-card.featured .pricing-period { color: rgba(0,0,0,0.6); }
+  .pricing-divider { height: 1px; background: #222; margin-bottom: 2rem; }
+  .pricing-card.featured .pricing-divider { background: rgba(0,0,0,0.2); }
+  .pricing-features { list-style: none; display: flex; flex-direction: column; gap: 0.9rem; flex: 1; margin-bottom: 2.5rem; }
+  .pricing-features li { display: flex; align-items: flex-start; gap: 0.7rem; font-size: 0.88rem; line-height: 1.5; color: #bbb; }
+  .pricing-card.featured .pricing-features li { color: rgba(0,0,0,0.8); }
+  .pricing-features li::before { content: '✓'; color: var(--electric); font-weight: 700; font-size: 0.85rem; flex-shrink: 0; margin-top: 1px; }
+  .pricing-card.featured .pricing-features li::before { color: var(--black); }
+  .pricing-cta { display: block; text-align: center; padding: 1rem; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.1em; text-decoration: none; border-radius: 2px; transition: transform 0.2s, border-color 0.2s, color 0.2s; border: 1.5px solid #2a2a2a; color: var(--white); }
+  .pricing-cta:hover { border-color: var(--electric); color: var(--electric); transform: translateY(-2px); }
+  .pricing-card.featured .pricing-cta { background: var(--black); color: var(--white); border-color: var(--black); }
+  .pricing-card.featured .pricing-cta:hover { background: #111; transform: translateY(-2px); }
+
+  /* ABOUT */
+  #about { padding: 8rem 4rem; background: var(--black); position: relative; overflow: hidden; }
+  .about-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+  .about-visual { position: relative; height: 520px; }
+  .about-box { position: absolute; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 2.5rem; border: 1px solid #222; }
+  .about-box-main { width: 75%; height: 75%; top: 0; left: 0; background: var(--electric); border: none; }
+  .about-box-accent { width: 55%; height: 55%; bottom: 0; right: 0; background: var(--mid); border: 1px solid #2a2a2a; }
+  .about-big-num { font-family: 'Bebas Neue', sans-serif; font-size: 5rem; line-height: 1; }
+  .about-big-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.15em; opacity: 0.8; font-family: 'Syne', sans-serif; font-weight: 600; }
+  .about-content .section-title { margin-bottom: 2rem; }
+  .about-text { font-size: 1rem; line-height: 1.8; color: #999; margin-bottom: 3rem; font-weight: 300; }
+  .about-text strong { color: var(--white); font-weight: 500; }
+  .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: var(--electric); line-height: 1; }
+  .stat-label { font-size: 0.8rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.1em; font-family: 'Syne', sans-serif; font-weight: 600; margin-top: 0.3rem; }
+
+  /* PROCESS */
+  #process { padding: 8rem 4rem; background: var(--mid); }
+  .process-header { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-bottom: 5rem; align-items: end; }
+  .process-intro { font-size: 1rem; line-height: 1.8; color: #888; font-weight: 300; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .step { background: var(--black); padding: 2.5rem 2rem; position: relative; border-top: 2px solid transparent; transition: border-color 0.3s; }
+  .step:hover { border-color: var(--electric); }
+  .step-num { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; color: #222; line-height: 1; margin-bottom: 1.5rem; transition: color 0.3s; }
+  .step:hover .step-num { color: var(--electric); }
+  .step-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .step-desc { font-size: 0.85rem; line-height: 1.6; color: #666; }
+
+  /* CTA */
+  #contact { padding: 8rem 4rem; background: var(--electric); position: relative; overflow: hidden; }
+  .cta-bg { position: absolute; inset: 0; background-image: linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px); background-size: 60px 60px; }
+  .cta-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4rem; }
+  .cta-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 7vw, 7rem); line-height: 0.95; color: var(--black); }
+  .cta-sub { font-size: 1rem; color: rgba(0,0,0,0.65); max-width: 400px; margin-top: 1.5rem; line-height: 1.7; font-weight: 300; }
+  .cta-form { display: flex; flex-direction: column; gap: 1rem; min-width: 300px; width: 100%; }
+  .form-input { background: rgba(0,0,0,0.15); border: 1.5px solid rgba(0,0,0,0.2); color: var(--black); padding: 1rem 1.2rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; border-radius: 2px; transition: border-color 0.2s, background 0.2s; width: 100%; }
+  .form-input::placeholder { color: rgba(0,0,0,0.45); }
+  .form-input:focus { border-color: var(--black); background: rgba(0,0,0,0.2); }
+  .btn-dark { background: var(--black); color: var(--white); padding: 1rem 2rem; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; border: none; border-radius: 2px; cursor: pointer; transition: transform 0.2s, background 0.2s; width: 100%; }
+  .btn-dark:hover { background: #111; transform: translateY(-2px); }
+
+  /* FOOTER */
+  footer { background: var(--black); border-top: 1px solid #1a1a1a; padding: 4rem 4rem 2rem; }
+  .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4rem; padding-bottom: 3rem; border-bottom: 1px solid #1a1a1a; margin-bottom: 2rem; }
+  .footer-logo-wrap { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
+  .footer-logo-img { width: 44px; height: 44px; border-radius: 2px; }
+  .footer-brand-name { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.1em; line-height: 1; }
+  .footer-brand-name span { color: var(--electric); }
+  .footer-tagline { font-size: 0.9rem; color: #555; line-height: 1.7; max-width: 280px; font-weight: 300; }
+  .footer-col-title { font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gray); margin-bottom: 1.5rem; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+  .footer-links a { text-decoration: none; color: #555; font-size: 0.9rem; transition: color 0.2s; font-weight: 300; }
+  .footer-links a:hover { color: var(--white); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; color: #333; font-size: 0.8rem; flex-wrap: wrap; gap: 1rem; }
+  .footer-social { display: flex; gap: 1rem; }
+  .social-link { width: 36px; height: 36px; border: 1px solid #2a2a2a; border-radius: 2px; display: flex; align-items: center; justify-content: center; color: #555; text-decoration: none; font-size: 0.75rem; font-weight: 700; font-family: 'Syne', sans-serif; transition: all 0.2s; text-transform: uppercase; }
+  .social-link:hover { border-color: var(--electric); color: var(--electric); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes scrollPulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    .pricing-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; gap: 1.5rem; }
+    .pricing-card.featured { transform: none; border: 2px solid var(--electric); }
+    .pricing-card.featured:hover { transform: translateY(-4px); }
+  }
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .hero { padding: 7rem 1.5rem 5rem; }
+    .hero-title { font-size: clamp(3.2rem, 16vw, 6.5rem); }
+    .hero-title .outline { -webkit-text-stroke: 1.5px var(--white); }
+    .hero-sub-row { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+    .hero-btns { flex-direction: row; flex-wrap: wrap; gap: 0.8rem; }
+    .hero-scroll { display: none; }
+    #services, #about, #process, #contact, #pricing { padding: 5rem 1.5rem; }
+    footer { padding: 4rem 1.5rem 2rem; }
+    .section-title { font-size: clamp(2.2rem, 9vw, 3.5rem); margin-bottom: 2.5rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    .service-card { padding: 2.5rem 2rem; }
+    .service-name { font-size: 1.3rem; word-break: break-word; hyphens: auto; }
+    .pricing-grid { grid-template-columns: 1fr; max-width: 100%; gap: 1.2rem; }
+    .pricing-card { padding: 2.5rem 2rem; }
+    .pricing-card.featured { transform: none; border: 2px solid var(--electric); }
+    .pricing-card.featured:hover { transform: translateY(-4px); }
+    .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .about-visual { height: 220px; }
+    .about-box-main { width: 70%; height: 100%; }
+    .about-box-accent { width: 50%; height: 70%; }
+    .about-big-num { font-size: 3rem; }
+    .about-stats { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .process-header { grid-template-columns: 1fr; gap: 1.5rem; margin-bottom: 3rem; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .step { padding: 2rem 1.5rem; }
+    .cta-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .cta-form { min-width: unset; width: 100%; }
+    .footer-top { grid-template-columns: 1fr; gap: 2.5rem; }
+    .footer-tagline { max-width: 100%; }
+    .modal-box { padding: 2.5rem 2rem 2rem; }
+  }
+  @media (max-width: 480px) {
+    .hero-title { font-size: clamp(2.8rem, 18vw, 4.5rem); }
+    .steps { grid-template-columns: 1fr; }
+    .hero-btns { flex-direction: column; width: 100%; }
+    .btn-primary, .btn-outline { text-align: center; width: 100%; padding: 0.9rem 1.5rem; }
+    .pricing-price { font-size: 3rem; }
+  }
+</style>
+</head>
+<body>
+
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="follower"></div>
+
+<!-- CUSTOM MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal-box">
+    
+    <div class="modal-title">Message <span>Received!</span></div>
+    <p class="modal-message">
+      Thank you for reaching out to <strong>House of Zephra</strong>.<br>
+      We'll be in touch within <strong>24 hours</strong> to discuss how we can grow your business online.
+    </p>
+    <div class="modal-divider"></div>
+    <a href="https://wa.me/918855992499?text=Hi%20House%20of%20Zephra!%20I%20just%20sent%20a%20message%20through%20your%20website%20and%20I%27m%20interested%20in%20your%20services." target="_blank" class="modal-wa">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Chat with us on WhatsApp
+    </a>
+    <button class="modal-close-btn" id="modalCloseBtn">Close</button>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" id="menuClose">✕</button>
+  <div class="mobile-menu-item"><span class="mobile-menu-num">01</span><a href="#services" onclick="closeMobileMenu()">Services</a></div>
+  <div class="mobile-menu-item"><span class="mobile-menu-num">02</span><a href="#pricing" onclick="closeMobileMenu()">Pricing</a></div>
+  <div class="mobile-menu-item"><span class="mobile-menu-num">03</span><a href="#about" onclick="closeMobileMenu()">About</a></div>
+  <div class="mobile-menu-item"><span class="mobile-menu-num">04</span><a href="#process" onclick="closeMobileMenu()">Process</a></div>
+  <div class="mobile-menu-item"><span class="mobile-menu-num">05</span><a href="#contact" onclick="closeMobileMenu()" class="highlight">Get Started</a></div>
+  <div class="mobile-menu-footer">House of <span>Zephra</span> © 2026</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo-wrap">
+    
+    <span class="nav-logo-text">House of <span>Zephra</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact" class="nav-cta">Get Started</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-tag">Web &amp; Social Media Agency</div>
+  <h1 class="hero-title">
+    <span class="line"><span>We Build</span></span>
+    <span class="line"><span>Brands</span></span>
+    <span class="line"><span class="accent">Online.</span></span>
+  </h1>
+  <div class="hero-sub-row">
+    <p class="hero-desc">
+      <strong>House of Zephra</strong> helps small businesses and startups grow their digital presence — through stunning websites and bold social media strategies that actually convert.
+    </p>
+    <div class="hero-btns">
+      <a href="#services" class="btn-primary">Our Services</a>
+      <button class="btn-outline" onclick="openWhatsApp()">Let's Talk</button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item"><span>Website Design</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Social Media Marketing</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Web Hosting</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Web Domains</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Web Development</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Content Creation</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Business Focused</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>House of Zephra</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Website Design</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Social Media Marketing</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>SEO Optimization</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Digital Strategy</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Web Development</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Content Creation</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Business Focused</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>House of Zephra</span><div class="marquee-dot"></div></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-label reveal">Our Services</div>
+  <h2 class="section-title reveal">What We <span style="color:var(--electric)">Do</span></h2>
+  <div class="services-grid reveal">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <div class="service-name">Website Design &amp; Development</div>
+      <p class="service-desc">We design and build fast, responsive, and visually striking websites that don't just look good — they turn visitors into customers. Every pixel is intentional.</p>
+      <div class="service-tags">
+        <span>UI/UX Design</span><span>Custom Development</span><span>Mobile-First</span><span>E-Commerce</span><span>Landing Pages</span>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <div class="service-name">Social Media Marketing</div>
+      <p class="service-desc">We build and run social media strategies that grow your audience, boost engagement, and drive real business results — not just vanity metrics.</p>
+      <div class="service-tags">
+        <span>Content Strategy</span><span>Instagram &amp; Facebook</span><span>Meta Ads</span><span>Community Growth</span><span>Analytics</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-label reveal">Pricing Plans</div>
+  <h2 class="section-title reveal">Simple, <span style="color:var(--electric)">Transparent</span> Pricing</h2>
+  <div class="pricing-grid">
+    <div class="pricing-card reveal">
+      <div class="pricing-plan">Standard Plan</div>
+      <div class="pricing-price"><span class="pricing-currency">₹</span>7,999</div>
+      <div class="pricing-period">One-time payment</div>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li>Custom 4–5 Page Website</li>
+        <li>Mobile Responsive Design</li>
+        <li>Basic SEO Setup</li>
+        <li>Contact Form Integration</li>
+        <li>Free Domain for 1 Year</li>
+        <li>7-Day Delivery</li>
+        
+      </ul>
+      <a href="#contact" class="pricing-cta">Get Started</a>
+    </div>
+    <div class="pricing-card featured reveal">
+      <div class="pricing-badge">Most Popular</div>
+      <div class="pricing-plan">Business Plan</div>
+      <div class="pricing-price"><span class="pricing-currency">₹</span>10,999</div>
+      <div class="pricing-period">One-time payment</div>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li>Custom 6–8 Page Website</li>
+        <li>Mobile Responsive Design</li>
+        <li>Advanced SEO Setup</li>
+        <li>Premium Modern Design (Btter UI/UX)</li>
+        <li>Free Domain + Free Hosting For 1 Year</li>
+        <li>3 Rounds of Revisions</li>
+        <li>14-Day Delivery</li>
+        <li>On-Page SEO Optimization (titles, meta, keywords)</li>
+      </ul>
+      <a href="#contact" class="pricing-cta">Get Started</a>
+    </div>
+    <div class="pricing-card reveal">
+      <div class="pricing-plan">Premium Plan</div>
+      <div class="pricing-price"><span class="pricing-currency">₹</span>14,999</div>
+      <div class="pricing-period">One-time payment</div>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li>Custom 10+ Page Website</li>
+        <li>Mobile Responsive Design</li>
+        <li>Full SEO Optimization</li>
+        <li>Social Media Marketing (4 platforms)</li>
+        <li>Monthly Content Calendar + Reels/Stories</li>
+        <li>Paid Ads Campaign Setup</li>
+        <li>Unlimited Revisions</li>
+        <li>Priority 14-Day Delivery</li>
+        <li>3 Months Post-Launch Support</li>
+        <li>Monthly Performance Reports</li>
+      </ul>
+      <a href="#contact" class="pricing-cta">Get Started</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-visual reveal">
+      <div class="about-box about-box-main">
+        <div class="about-big-num" style="color:var(--black)">100%</div>
+        <div class="about-big-label" style="color:rgba(0,0,0,0.7)">Business Focused</div>
+      </div>
+      <div class="about-box about-box-accent">
+        <div class="about-big-num" style="color:var(--electric)">Fast</div>
+        <div class="about-big-label" style="color:var(--gray)">Delivery</div>
+      </div>
+    </div>
+    <div class="about-content">
+      <div class="section-label reveal">Why Zephra</div>
+      <h2 class="section-title reveal">Built for<br><span style="color:var(--electric)">Businesses</span><br>Like Yours</h2>
+      <p class="about-text reveal">We're not a generic agency. <strong>House of Zephra</strong> was built by samirr, specifically to serve businesses and startups who deserve big-brand quality without the big-agency price tag.<br><br>We understand your audience, your budget, and your ambition.</p>
+      <div class="about-stats reveal">
+        <div class="stat-item"><div class="stat-num">2x</div><div class="stat-label">Avg. Traffic Increase</div></div>
+        <div class="stat-item"><div class="stat-num">14<span style="font-size:1.5rem">day</span></div><div class="stat-label">Avg. Website Turnaround</div></div>
+        <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">Revisions Until Perfect</div></div>
+        <div class="stat-item"><div class="stat-num">24/7</div><div class="stat-label">Client Support</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="process-header">
+    <div>
+      <div class="section-label reveal">How It Works</div>
+      <h2 class="section-title reveal">Our <span style="color:var(--electric)">Process</span></h2>
+    </div>
+    <p class="process-intro reveal">From first conversation to launch, we keep things simple, transparent, and results-driven. No jargon. No runaround. Just results.</p>
+  </div>
+  <div class="steps">
+    <div class="step reveal"><div class="step-num">01</div><div class="step-title">Discovery</div><p class="step-desc">We learn your business, your goals, and your audience. This shapes everything we build.</p></div>
+    <div class="step reveal"><div class="step-num">02</div><div class="step-title">Strategy</div><p class="step-desc">We map out a clear plan — website architecture, content strategy, social media direction.</p></div>
+    <div class="step reveal"><div class="step-num">03</div><div class="step-title">Build &amp; Create</div><p class="step-desc">We design, develop, and craft — keeping you in the loop with regular updates and reviews.</p></div>
+    <div class="step reveal"><div class="step-num">04</div><div class="step-title">Launch &amp; Grow</div><p class="step-desc">We launch your site or campaign, then monitor performance and optimize for growth.</p></div>
+  </div>
+</section>
+
+<!-- CTA / CONTACT -->
+<section id="contact">
+  <div class="cta-bg"></div>
+  <div class="cta-inner">
+    <div>
+      <h2 class="cta-title">Ready to<br>Grow Your<br>Business?</h2>
+      <p class="cta-sub">Book a free 30-minute strategy call. No commitment, no pressure — just honest advice on how to grow your brand online.</p>
+    </div>
+    <div class="cta-form">
+      <input type="text" class="form-input" id="formName" placeholder="Your Name">
+      <input type="email" class="form-input" id="formEmail" placeholder="Email Address">
+      <input type="text" class="form-input" id="formBusiness" placeholder="Business Name">
+      <select class="form-input" id="formService" style="appearance:none; -webkit-appearance:none;">
+        <option value="" disabled selected>I need help with...</option>
+        <option>Website Design &amp; Development</option>
+        <option>Social Media Marketing</option>
+        <option>Both!</option>
+      </select>
+      <button class="btn-dark" onclick="submitForm()">Send Message →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo-wrap">
+        
+        <div class="footer-brand-name">House of <span>Zephra</span></div>
+      </div>
+      <p class="footer-tagline">Website development and social media marketing for businesses ready to grow their digital presence.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Services</div>
+      <ul class="footer-links">
+        <li><a href="#services">Website Design</a></li>
+        <li><a href="#services">Web Development</a></li>
+        <li><a href="#services">Social Media Marketing</a></li>
+        <li><a href="#pricing">Pricing Plans</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#process">Our Process</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 House of Zephra. All rights reserved.</span>
+    <div class="footer-social">
+      <a href="https://www.instagram.com/1samirr_?igsh=OXdpdGwyaGM1bHRy&utm_source=qr" class="social-link">IG</a>
+      <a href="index.html" class="social-link">TK</a>
+      <a href="index.html" class="social-link">FB</a>
+      <a href="index.html" class="social-link">LI</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  
+ 
+
+  // WhatsApp opener
+  function openWhatsApp() {
+    window.open('https://wa.me/918855992499?text=Hi%20House%20of%20Zephra!%20I%20found%20your%20website%20and%20I%27m%20interested%20in%20your%20services.%20Let%27s%20talk!', '_blank');
+  }
+
+  // Form submit → custom modal
+  function submitForm() {
+    const name = document.getElementById('formName').value.trim();
+    const email = document.getElementById('formEmail').value.trim();
+    if (!name || !email) {
+      // Shake the empty fields
+      if (!name) document.getElementById('formName').style.borderColor = '#ff3c00';
+      if (!email) document.getElementById('formEmail').style.borderColor = '#ff3c00';
+      setTimeout(() => {
+        document.getElementById('formName').style.borderColor = '';
+        document.getElementById('formEmail').style.borderColor = '';
+      }, 1500);
+      return;
+    }
+    document.getElementById('successModal').classList.add('show');
+    // Clear form
+    document.getElementById('formName').value = '';
+    document.getElementById('formEmail').value = '';
+    document.getElementById('formBusiness').value = '';
+    document.getElementById('formService').selectedIndex = 0;
+  }
+
+  // Close modal
+  document.getElementById('modalCloseBtn').addEventListener('click', () => {
+    document.getElementById('successModal').classList.remove('show');
+  });
+  document.getElementById('successModal').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('successModal')) {
+      document.getElementById('successModal').classList.remove('show');
+    }
+  });
+
+  // Cursor (desktop only)
+  const cursor = document.getElementById('cursor');
+  const follower = document.getElementById('follower');
+  let mx = 0, my = 0, fx = 0, fy = 0;
+  if (window.innerWidth > 900) {
+    document.addEventListener('mousemove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx - 6 + 'px';
+      cursor.style.top = my - 6 + 'px';
+    });
+    function animateFollower() {
+      fx += (mx - fx - 18) * 0.12;
+      fy += (my - fy - 18) * 0.12;
+      follower.style.left = fx + 'px';
+      follower.style.top = fy + 'px';
+      requestAnimationFrame(animateFollower);
+    }
+    animateFollower();
+    document.querySelectorAll('a, button, .service-card, .step, .pricing-card').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform = 'scale(2)'; follower.style.transform = 'scale(1.5)'; });
+      el.addEventListener('mouseleave', () => { cursor.style.transform = 'scale(1)'; follower.style.transform = 'scale(1)'; });
+    });
+  }
+
+  // Mobile menu
+  const hamburgerBtn = document.getElementById('hamburger');
+  const mobileMenuEl = document.getElementById('mobileMenu');
+  const menuCloseBtn = document.getElementById('menuClose');
+  hamburgerBtn.addEventListener('click', () => {
+    mobileMenuEl.classList.add('open');
+    hamburgerBtn.classList.add('active');
+  });
+  menuCloseBtn.addEventListener('click', () => {
+    mobileMenuEl.classList.remove('open');
+    hamburgerBtn.classList.remove('active');
+  });
+  function closeMobileMenu() {
+    mobileMenuEl.classList.remove('open');
+    hamburgerBtn.classList.remove('active');
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) setTimeout(() => entry.target.classList.add('visible'), i * 80);
+    });
+  }, { threshold: 0.08 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
